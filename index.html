@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Campus Médico</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+
+<!-- ================= LOGIN ================= -->
+<div id="login-view">
+  <div class="login-card">
+    <div class="login-visual">
+      <img class="login-hero-img" src="assets/img/login-hero.jpeg" alt="Campus Médico">
+    </div>
+    <div class="login-form-side">
+      <h1>Bienvenido de nuevo</h1>
+      <p class="sub">Inicia sesión para continuar</p>
+      <div class="login-error" id="login-error">Usuario o contraseña incorrectos.</div>
+      <form id="login-form" novalidate>
+        <div class="field">
+          <label for="login-user">Número de registro</label>
+          <input id="login-user" type="text" inputmode="numeric" autocomplete="username" placeholder="Ej. 774722">
+        </div>
+        <div class="field" style="margin-top:14px;">
+          <label for="login-pass">Contraseña (N° de carnet)</label>
+          <input id="login-pass" type="password" autocomplete="current-password" placeholder="••••••••">
+        </div>
+        <button type="submit" class="btn-primary" style="width:100%;">Iniciar Sesión</button>
+        <p class="login-hint">Ingresa con tu número de registro de estudiante y tu número de carnet de identidad.</p>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ================= APP ================= -->
+<div id="app" class="hidden">
+  <header class="navbar">
+    <div class="brand" data-goto="inicio">
+      <img class="brand-logo" src="assets/img/logo-navbar.jpeg" alt="Campus Médico">
+    </div>
+    <button class="nav-toggle" id="nav-toggle">☰</button>
+    <nav class="nav-links" id="nav-links">
+      <div class="nav-center">
+        <button class="nav-link" data-goto="inicio">Inicio</button>
+        <button class="nav-link" data-goto="citas">Citas</button>
+        <button class="nav-link" data-goto="historial">Historial</button>
+        <button class="nav-link" data-goto="especialidades">Especialidades</button>
+      </div>
+      <span class="nav-user" id="nav-user"></span>
+      <button class="nav-logout" id="logout-btn">Cerrar Sesión</button>
+    </nav>
+  </header>
+
+  <main class="view-wrap">
+
+    <!-- ---- INICIO ---- -->
+    <section id="view-inicio" class="view">
+      <div class="carousel">
+        <div class="carousel-track" id="carousel-track"></div>
+        <button class="carousel-btn prev" id="carousel-prev">‹</button>
+        <button class="carousel-btn next" id="carousel-next">›</button>
+        <div class="carousel-dots" id="carousel-dots"></div>
+      </div>
+
+      <div class="home-grid">
+        <div class="panel">
+          <h3>Calendario</h3>
+          <div class="cal-preview" id="cal-preview"></div>
+          <div class="quick-actions">
+            <button class="quick-btn" data-goto="calendario">Ver calendario completo →</button>
+            <button class="quick-btn" data-goto="especialidades">Agendar nueva cita →</button>
+            <button class="quick-btn" data-goto="historial">Actualizar historial →</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>Historias</h3>
+          <div class="history-cards" id="home-history-cards"></div>
+          <p class="history-note">Estos datos provienen de tu historial clínico. Puedes actualizarlos desde la sección “Historial”.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---- CALENDARIO ---- -->
+    <section id="view-calendario" class="view hidden">
+      <h2 class="view-title">Calendario<span class="sub">Consulta y revisa tus citas programadas</span></h2>
+      <div class="cal-header">
+        <button id="cal-prev">‹</button>
+        <h2 id="cal-month-label"></h2>
+        <button id="cal-next">›</button>
+      </div>
+      <div class="cal-layout">
+        <div class="cal-grid">
+          <div class="cal-weekdays">
+            <div>Dom</div><div>Lun</div><div>Mar</div><div>Mié</div><div>Jue</div><div>Vie</div><div>Sáb</div>
+          </div>
+          <div class="cal-days" id="cal-days"></div>
+        </div>
+        <div>
+          <h3 style="margin:0 0 12px;font-size:16px;">Próximas citas</h3>
+          <div class="agenda-list" id="agenda-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---- HISTORIAL ---- -->
+    <section id="view-historial" class="view hidden">
+      <h2 class="view-title">Historial clínico<span class="sub">Resumen y antecedentes médicos</span></h2>
+
+      <div class="hist-section">
+        <h3>Resumen rápido</h3>
+        <div class="hist-grid" id="resumen-grid"></div>
+      </div>
+
+      <div class="hist-section">
+        <h3>Antecedentes médicos</h3>
+        <div class="hist-grid" id="antecedentes-grid"></div>
+      </div>
+
+      <div class="hist-actions">
+        <button class="btn-dark" id="save-history-btn">Guardar cambios</button>
+        <button class="btn-outline" id="download-pdf-btn">Descargar en PDF</button>
+      </div>
+    </section>
+
+    <!-- ---- ESPECIALIDADES ---- -->
+    <section id="view-especialidades" class="view hidden">
+      <h2 class="view-title">Lista de especialidades<span class="sub">Elige una especialidad para agendar tu cita</span></h2>
+      <div class="spec-list" id="spec-list"></div>
+    </section>
+
+    <!-- ---- CITAS ---- -->
+    <section id="view-citas" class="view hidden">
+      <h2 class="view-title">Agendar cita<span class="sub">Completa tus datos para reservar tu consulta</span></h2>
+      <div class="citas-wrap">
+        <div class="citas-banner">
+          <span>Especialidad seleccionada: <b id="citas-spec-label">Ninguna</b></span>
+          <button class="btn-outline" type="button" data-goto="especialidades" style="padding:8px 16px;font-size:13px;">Cambiar especialidad</button>
+        </div>
+        <form id="citas-form" novalidate>
+          <div class="form-grid">
+            <div class="form-field" data-req data-step="1">
+              <label>Nombre</label>
+              <input name="nombre" type="text" placeholder="Nombre">
+              <span class="field-error">Ingresa el nombre.</span>
+            </div>
+            <div class="form-field" data-req data-step="1">
+              <label>Apellido Paterno</label>
+              <input name="apellidoPaterno" type="text" placeholder="Apellido paterno">
+              <span class="field-error">Campo requerido.</span>
+            </div>
+            <div class="form-field" data-step="1">
+              <label>Apellido Materno</label>
+              <input name="apellidoMaterno" type="text" placeholder="Apellido materno">
+            </div>
+
+            <div class="form-field" data-req data-step="2">
+              <label>Número DNI</label>
+              <input name="dni" type="text" placeholder="00000000">
+              <span class="field-error">Ingresa un DNI válido.</span>
+            </div>
+            <div class="form-field" data-req data-step="2">
+              <label>Fecha de nacimiento</label>
+              <input name="fechaNacimiento" type="date">
+              <span class="field-error">Selecciona una fecha.</span>
+            </div>
+            <div class="form-field" data-step="2">
+              <label>Género</label>
+              <select name="genero">
+                <option value="">Selecciona…</option>
+                <option>Femenino</option>
+                <option>Masculino</option>
+                <option>Otro</option>
+                <option>Prefiero no decir</option>
+              </select>
+            </div>
+
+            <div class="form-field" data-req data-step="3">
+              <label>Correo electrónico</label>
+              <input name="correo" type="email" placeholder="correo@ejemplo.com">
+              <span class="field-error">Ingresa un correo válido.</span>
+            </div>
+            <div class="form-field" data-req data-step="3">
+              <label>Número de teléfono</label>
+              <input name="telefono" type="tel" placeholder="+591 000 00000">
+              <span class="field-error">Ingresa un teléfono.</span>
+            </div>
+            <div class="form-field" data-req data-step="5">
+              <label>Fecha de la cita</label>
+              <input name="fechaCita" type="date">
+              <span class="field-error">Elige la fecha de tu cita.</span>
+            </div>
+
+            <div class="form-field" data-step="5">
+              <label>Hora preferida</label>
+              <input name="horaCita" type="time">
+            </div>
+            <div class="form-field span2" data-step="4">
+              <label>Especialidad</label>
+              <select name="especialidad" id="citas-especialidad-select">
+                <option value="">Selecciona una especialidad</option>
+              </select>
+            </div>
+
+            <div class="form-field span3" data-step="4">
+              <label>Descripción</label>
+              <textarea name="descripcion" placeholder="Cuéntanos brevemente el motivo de tu consulta…"></textarea>
+            </div>
+          </div>
+
+          <div class="citas-steps-nav" id="citas-steps-nav">
+            <span class="citas-step-indicator" id="citas-step-indicator">Paso 1 de 5</span>
+            <div class="citas-steps-btns">
+              <button type="button" class="btn-outline hidden" id="citas-step-back">Atrás</button>
+              <button type="button" class="btn-submit" id="citas-step-next">Siguiente</button>
+            </div>
+          </div>
+
+          <div class="citas-submit-row">
+            <button type="submit" class="btn-submit">Agendar Cita</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ================= MODAL ================= -->
+<div id="modal-backdrop" class="modal-backdrop hidden">
+  <div class="modal-box">
+    <h3 id="modal-title">Citas del día</h3>
+    <div id="modal-body" style="display:flex;flex-direction:column;gap:10px;"></div>
+    <button class="modal-close" id="modal-close">Cerrar</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<!-- ================= BOTÓN FLOTANTE PRIMEROS AUXILIOS ================= -->
+<a href="primeros-auxilios.html" class="sos-float" title="Primeros auxilios / Emergencia">
+  <span class="sos-plus">✚</span>
+  <span class="sos-label">Primeros<br>Auxilios</span>
+</a>
+
+<script src="assets/js/app.js"></script>
+</body>
+</html>
